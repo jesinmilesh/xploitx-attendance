@@ -467,12 +467,13 @@ async function listAllAttendance(req, res) {
     const teams = await getAllTeamsData();
     const records = [];
     for (const t of teams) {
-        if (t.payment_verified !== PAYMENT_STATUS.VERIFIED) continue;
+        if (t.payment_verified === PAYMENT_STATUS.REJECTED) continue;
         for (const m of (t.members || [])) {
             records.push({
                 id: m.id,
                 team_id: t.team_id,
                 team_name: t.name,
+                payment_verified: t.payment_verified,
                 member_name: m.name,
                 name: m.name,
                 role: m.role || 'MEMBER',
@@ -504,7 +505,7 @@ async function getAttendanceSummary(req, res) {
     let presentMembers = 0;
 
     for (const t of teams) {
-        if (t.payment_verified !== PAYMENT_STATUS.VERIFIED) continue;
+        if (t.payment_verified === PAYMENT_STATUS.REJECTED) continue;
         totalTeams++;
         const members = t.members || [];
         const teamPresent = members.filter((m) => String(m.attendance_status || '').toUpperCase() === 'PRESENT').length;

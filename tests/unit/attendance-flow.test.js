@@ -200,15 +200,15 @@ test('End-to-end attendance data flow, security controls, and tamper detection',
         assert.equal(attRow.entry_time, null);
         assert.equal(attRow.marked_by, 'att_operator');
 
-        // 8. Summary & listAllAttendance
+        // 8. Summary & listAllAttendance (includes verified and pending non-rejected teams)
         const summaryRes = await requestJson(baseUrl, 'GET', '/api/attendance/summary', { token });
         assert.equal(summaryRes.status, 200);
-        assert.equal(summaryRes.data.totalTeams, 1);
-        assert.equal(summaryRes.data.absentTeams, 1);
+        assert.equal(summaryRes.data.totalTeams, 2);
+        assert.equal(summaryRes.data.absentTeams, 2);
 
         const allRes = await requestJson(baseUrl, 'GET', '/api/attendance/all', { token });
         assert.equal(allRes.status, 200);
-        assert.equal(allRes.data.length, 2);
+        assert.equal(allRes.data.length, 3);
         assert.ok(allRes.data[0].encrypted_pii.startsWith('att-v1:'));
 
         // 9. Verify HMAC-SHA256 hash chain integrity

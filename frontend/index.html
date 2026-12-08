@@ -72,6 +72,8 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            flex-wrap: wrap;
+            gap: 14px 20px;
             box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
             position: sticky;
             top: 0;
@@ -81,15 +83,19 @@
         .hud-brand {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: 10px;
+            flex-shrink: 0;
         }
 
         .hud-brand h1 {
+            margin: 0;
             font-family: var(--font-brand);
-            font-size: 1.25rem;
+            font-size: 1.2rem;
+            line-height: 1.2;
             color: #080A0D;
             font-weight: 700;
             letter-spacing: 0.5px;
+            white-space: nowrap;
         }
 
         .hud-brand h1 span {
@@ -99,13 +105,16 @@
         .hud-status {
             display: inline-flex;
             align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
             font-family: var(--font-mono);
-            font-size: 0.85rem;
+            font-size: 0.82rem;
             color: #065F46;
             background: #ECFDF5;
             border: 1px solid #A7F3D0;
             padding: 6px 14px;
             border-radius: 6px;
+            white-space: nowrap;
         }
 
         .status-dot {
@@ -114,7 +123,7 @@
             background: #10B981;
             border-radius: 50%;
             display: inline-block;
-            margin-right: 8px;
+            flex-shrink: 0;
             box-shadow: 0 0 6px #10B981;
             animation: pulse 1.5s infinite;
         }
@@ -127,8 +136,10 @@
 
         .nav-links {
             display: flex;
-            gap: 12px;
+            gap: 10px;
             align-items: center;
+            flex-wrap: wrap;
+            flex-shrink: 0;
         }
 
         .nav-btn {
@@ -741,28 +752,6 @@
     </div>
   </header>
 
-    <!-- TOP INSTITUTIONAL HEADER BAR -->
-    <div class="swiss-top-bar">
-        <div class="swiss-top-bar-container">
-            <div class="swiss-header-org-block">
-                <div class="swiss-header-org-title">Organized By</div>
-                <div class="swiss-header-org-card">
-                    <img src="/assets/brand/PEC Logo.png" alt="Prathyusha Engineering College" class="swiss-header-org-logo">
-                    <div class="swiss-header-org-info">
-                        <div class="swiss-header-dept">Department of Cyber Security</div>
-                        <div class="swiss-header-college">Prathyusha Engineering College</div>
-                        <div class="swiss-header-loc">Chennai, India</div>
-                    </div>
-                </div>
-            </div>
-            <div class="swiss-top-meta">
-                <span class="swiss-top-badge badge-green"><i class="fas fa-award"></i> NAAC "A" GRADE</span>
-                <span class="swiss-top-badge badge-blue"><i class="fas fa-university"></i> AUTONOMOUS</span>
-                <span class="swiss-top-badge badge-red"><i class="fas fa-globe"></i> HYBRID CTF 2027</span>
-            </div>
-        </div>
-    </div>
-
     
     <div id="login-overlay">
         <div class="login-card-hud">
@@ -818,9 +807,10 @@
             <h1>XPLOITX 2.0 <span>ATTENDANCE</span></h1>
         </div>
         <div class="hud-status" id="terminal-status-badge" style="display: none;">
-            <span class="status-dot"></span> SCANNER TERMINAL ONLINE
+            <span class="status-dot"></span>
+            <span>SCANNER TERMINAL ONLINE</span>
             <span id="operator-badge"
-                style="margin-left: 12px; color: var(--doom-gold); border-left: 1px solid rgba(255,255,255,0.2); padding-left: 12px; font-family: var(--font-mono);">
+                style="margin-left: 6px; color: #B45309; border-left: 1px solid #A7F3D0; padding-left: 10px; font-family: var(--font-mono); font-weight: 600;">
                 <i class="fas fa-user-shield"></i> <span id="operator-name">AUTHENTICATED</span>
             </span>
         </div>
