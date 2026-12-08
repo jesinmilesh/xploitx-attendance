@@ -66,8 +66,24 @@ const attendanceSchema = new mongoose.Schema({
     team_leader_name: String,
     team_leader_phone: String,
     status: { type: String, default: 'ABSENT' },
+    present_count: { type: Number, default: 0 },
+    total_count: { type: Number, default: 0 },
     entry_time: { type: Date, default: Date.now },
-    marked_by: String
+    marked_by: String,
+    encrypted_pii: String,
+    integrity_hash: String
+});
+
+const attendanceAuditLogSchema = new mongoose.Schema({
+    team_id: { type: String, required: true, index: true },
+    status: { type: String, required: true },
+    present_count: { type: Number, required: true, default: 0 },
+    total_count: { type: Number, required: true, default: 0 },
+    marked_by: { type: String, required: true },
+    encrypted_snapshot: String,
+    previous_hash: { type: String, required: true },
+    integrity_hash: { type: String, required: true },
+    created_at: { type: Date, default: Date.now, index: true }
 });
 
 const otpSchema = new mongoose.Schema({
@@ -257,6 +273,7 @@ const internationalInterestSchema = new mongoose.Schema({
 const Team = mongoose.models.Team || mongoose.model('Team', teamSchema);
 const Member = mongoose.models.Member || mongoose.model('Member', memberSchema);
 const Attendance = mongoose.models.Attendance || mongoose.model('Attendance', attendanceSchema);
+const AttendanceAuditLog = mongoose.models.AttendanceAuditLog || mongoose.model('AttendanceAuditLog', attendanceAuditLogSchema);
 const Otp = mongoose.models.Otp || mongoose.model('Otp', otpSchema);
 const PhoneOtp = mongoose.models.PhoneOtp || mongoose.model('PhoneOtp', phoneOtpSchema);
 const ActivityLog = mongoose.models.ActivityLog || mongoose.model('ActivityLog', activityLogSchema);
@@ -279,6 +296,7 @@ module.exports = {
     Team,
     Member,
     Attendance,
+    AttendanceAuditLog,
     Otp,
     PhoneOtp,
     ActivityLog,

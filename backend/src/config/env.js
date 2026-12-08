@@ -79,6 +79,18 @@ function getMessageEncryptionKey() {
     return process.env.JWT_SECRET ? `${process.env.JWT_SECRET.trim()}:msg` : global.__xploitxRuntimeSecrets.messageKey;
 }
 
+function getAttendanceEncryptionKey() {
+    const val = (process.env.ATTENDANCE_ENCRYPTION_KEY || '').trim();
+    if (val) return val;
+    return getMessageEncryptionKey();
+}
+
+function getAttendanceIntegrityKey() {
+    const val = (process.env.ATTENDANCE_INTEGRITY_KEY || '').trim();
+    if (val) return val;
+    return getOtpSalt();
+}
+
 function getApiKey() {
     return (process.env.API_KEY || process.env.XPLOITX_API_KEY || '').trim();
 }
@@ -224,9 +236,10 @@ function getBootstrapOperators() {
     // Legacy / owner-supplied per-operator credentials (bcrypt hashes or passwords hashed at startup)
     const namedAdminMappings = [
         { envKey: 'ADMIN_PASS_ADMINISTRATOR', username: 'Administrator', role: ROLES.SUPER_ADMIN },
+        { envKey: 'ADMIN_PASS_DIRECTOR', username: 'Director', role: ROLES.SUPER_ADMIN },
+        { envKey: 'ADMIN_PASS_HODCYBERSEC', username: 'HODCYBERSEC', role: ROLES.SUPER_ADMIN },
         { envKey: 'ADMIN_PASS_JESIN', username: 'Jesin Milesh', role: ROLES.ADMIN },
         { envKey: 'ADMIN_PASS_ASHISH', username: 'Ashish', role: ROLES.ADMIN },
-        { envKey: 'ADMIN_PASS_MADHU', username: 'Madhu', role: ROLES.ADMIN },
         { envKey: 'ADMIN_PASS_JESHWANTH', username: 'Jeshwanth', role: ROLES.ADMIN }
     ];
     for (const mapping of namedAdminMappings) {
@@ -273,6 +286,8 @@ module.exports = {
     getOtpSalt,
     getCaptchaSecret,
     getMessageEncryptionKey,
+    getAttendanceEncryptionKey,
+    getAttendanceIntegrityKey,
     getApiKey,
     normalizeOriginValue,
     getAllowedOrigins,

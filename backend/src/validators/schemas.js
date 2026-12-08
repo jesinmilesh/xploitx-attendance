@@ -194,6 +194,33 @@ const createOperatorSchema = z.object({
     password: z.string().min(10, 'Operator password must be at least 10 characters.').max(128)
 });
 
+const attendanceMarkSchema = z.object({
+    teamId: z.string().optional().transform((v) => normalizeWhitespace(v || '').toUpperCase()),
+    team_id: z.string().optional().transform((v) => normalizeWhitespace(v || '').toUpperCase()),
+    presentMemberIds: z.array(z.union([z.string(), z.number()])).optional(),
+    memberIds: z.array(z.union([z.string(), z.number()])).optional(),
+    memberStatuses: z.array(z.object({
+        id: z.union([z.string(), z.number()]),
+        status: z.enum(['PRESENT', 'ABSENT'])
+    })).optional()
+}).refine((d) => Boolean(d.teamId || d.team_id), {
+    message: 'Team ID is required.'
+});
+
+const attendanceToggleSchema = z.object({
+    teamId: z.string().optional().transform((v) => normalizeWhitespace(v || '').toUpperCase()),
+    team_id: z.string().optional().transform((v) => normalizeWhitespace(v || '').toUpperCase()),
+    memberId: z.union([z.string(), z.number()]).optional(),
+    member_id: z.union([z.string(), z.number()]).optional(),
+    status: z.enum(['PRESENT', 'ABSENT']).optional()
+}).refine((d) => Boolean((d.teamId || d.team_id) && (d.memberId !== undefined || d.member_id !== undefined)), {
+    message: 'Both Team ID and Member ID are required (strict ownership scoping).'
+});
+
+const attendanceScanQrSchema = z.object({
+    token: cleanNonEmptyString(16, 2000, 'QR token')
+});
+
 function validateUtrFormat(utr, isOffline) {
     if (!isOffline) return true;
     const clean = normalizeWhitespace(utr);
@@ -215,5 +242,8 @@ module.exports = {
     announcementSchema,
     internationalInterestSchema,
     createOperatorSchema,
+    attendanceMarkSchema,
+    attendanceToggleSchema,
+    attendanceScanQrSchema,
     validateUtrFormat
 };

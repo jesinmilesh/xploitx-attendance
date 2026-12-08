@@ -108,10 +108,31 @@ async function initSqliteSchema(db) {
         team_leader_name TEXT,
         team_leader_phone TEXT,
         status TEXT DEFAULT 'ABSENT',
+        present_count INTEGER DEFAULT 0,
+        total_count INTEGER DEFAULT 0,
         entry_time DATETIME DEFAULT CURRENT_TIMESTAMP,
-        marked_by TEXT
+        marked_by TEXT,
+        encrypted_pii TEXT,
+        integrity_hash TEXT
     )`);
     await safeAlter(db, `ALTER TABLE attendance ADD COLUMN marked_by TEXT`);
+    await safeAlter(db, `ALTER TABLE attendance ADD COLUMN present_count INTEGER DEFAULT 0`);
+    await safeAlter(db, `ALTER TABLE attendance ADD COLUMN total_count INTEGER DEFAULT 0`);
+    await safeAlter(db, `ALTER TABLE attendance ADD COLUMN encrypted_pii TEXT`);
+    await safeAlter(db, `ALTER TABLE attendance ADD COLUMN integrity_hash TEXT`);
+
+    await db.run(`CREATE TABLE IF NOT EXISTS attendance_audit_logs (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        team_id TEXT NOT NULL,
+        status TEXT NOT NULL,
+        present_count INTEGER NOT NULL DEFAULT 0,
+        total_count INTEGER NOT NULL DEFAULT 0,
+        marked_by TEXT NOT NULL,
+        encrypted_snapshot TEXT,
+        previous_hash TEXT NOT NULL,
+        integrity_hash TEXT NOT NULL,
+        created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+    )`);
 
     await db.run(`CREATE TABLE IF NOT EXISTS otps (
         id INTEGER PRIMARY KEY AUTOINCREMENT,

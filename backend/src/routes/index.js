@@ -206,6 +206,10 @@ function createRouter() {
     router.post('/api/attendance/mark_members', verifyAttendanceAuth, attendanceController.markMembers);
     router.post('/api/attendance/toggle_member', verifyAttendanceAuth, attendanceController.toggleMember);
     router.get('/api/attendance/all', verifyAttendanceAuth, attendanceController.listAllAttendance);
+    router.get('/api/attendance/summary', verifyAttendanceAuth, attendanceController.getAttendanceSummary);
+    router.get('/api/attendance/qr-token/:teamId', verifyAttendanceAuth, attendanceController.issueAttendanceQrToken);
+    router.post('/api/attendance/scan-qr', verifyAttendanceAuth, attendanceController.scanAttendanceQr);
+    router.get('/api/attendance/verify-integrity/:teamId', verifyAttendanceAuth, attendanceController.verifyAttendanceIntegrity);
 
     return router;
 }
