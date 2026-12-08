@@ -1,0 +1,2094 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>XPLOITX 2.0 BETA | Attendance Terminal Gateway</title>
+    <meta name="description"
+        content="Official QR Code Scanning & Attendance Registry Terminal for XPLOITX 2.0 BETA.">
+
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700;800&family=Orbitron:wght@400;600;700;800;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&family=Space+Grotesk:wght@400;600;700&family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/css/styles.css?v=3.6">
+    <link rel="icon" type="image/jpeg" href="/assets/brand/Favicon.jpeg">
+    <link rel="apple-touch-icon" href="/assets/brand/Favicon.jpeg">
+
+    
+    <script src="https://unpkg.com/html5-qrcode" type="text/javascript" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js" defer></script>
+
+    <style>
+        :root {
+            --bg-deep: #F8FAFC;
+            --doom-green: #10B981;
+            --doom-gold: #D97706;
+            --deep-magenta: #E11D48;
+            --electric-blue: #2563EB;
+            --text-main: #080A0D;
+            --text-muted: #64748B;
+            --border-glow: #E2E8F0;
+            --card-bg: #FFFFFF;
+            --font-brand: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            --font-mono: 'Share Tech Mono', monospace;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: #F6F8FB;
+            background-image: 
+                linear-gradient(to right, rgba(148, 163, 184, 0.14) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+            background-size: 64px 64px;
+            color: #080A0D;
+            font-family: var(--font-body);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            display: none !important;
+        }
+
+        .hud-nav {
+            background: #FFFFFF;
+            border-bottom: 1px solid #E2E8F0;
+            padding: 14px 28px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .hud-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .hud-brand h1 {
+            font-family: var(--font-brand);
+            font-size: 1.25rem;
+            color: #080A0D;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+
+        .hud-brand h1 span {
+            color: #10B981;
+        }
+
+        .hud-status {
+            display: inline-flex;
+            align-items: center;
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            color: #065F46;
+            background: #ECFDF5;
+            border: 1px solid #A7F3D0;
+            padding: 6px 14px;
+            border-radius: 6px;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background: #10B981;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+            box-shadow: 0 0 6px #10B981;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 0.4; }
+            50% { opacity: 1; }
+            100% { opacity: 0.4; }
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .nav-btn {
+            background: #F1F5F9;
+            border: 1px solid #CBD5E1;
+            color: #334155;
+            padding: 7px 14px;
+            font-family: var(--font-mono);
+            font-size: 0.85rem;
+            text-decoration: none;
+            border-radius: 6px;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+        }
+
+        .nav-btn:hover {
+            background: #E2E8F0;
+            color: #0F172A;
+            border-color: #94A3B8;
+        }
+
+        .container {
+            max-width: 1240px;
+            margin: 25px auto;
+            padding: 0 20px;
+            flex: 1;
+            width: 100%;
+        }
+
+        .tab-controls {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 14px;
+            background: #FFFFFF;
+            border: 1px solid #CBD5E1;
+            color: #64748B;
+            font-family: var(--font-brand);
+            font-size: 0.95rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            border-radius: 8px;
+            transition: all 0.2s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .tab-btn:hover {
+            border-color: #10B981;
+            color: #080A0D;
+        }
+
+        .tab-btn.active {
+            background: #ECFDF5;
+            border-color: #10B981;
+            color: #065F46;
+            font-weight: 800;
+        }
+
+        .hud-panel {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            padding: 24px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+            margin-bottom: 24px;
+        }
+
+        .hud-panel-title {
+            font-family: var(--font-brand);
+            font-size: 1.1rem;
+            color: #080A0D;
+            border-bottom: 1px solid #E2E8F0;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 700;
+        }
+
+        #scanner-wrapper {
+            position: relative;
+            max-width: 520px;
+            margin: 0 auto;
+            border: 2px dashed #94A3B8;
+            border-radius: 10px;
+            overflow: hidden;
+            background: #F8FAFC;
+        }
+
+        #reader {
+            width: 100% !important;
+            border: none !important;
+        }
+
+        #reader__scan_region {
+            background: transparent !important;
+        }
+
+        #reader video {
+            object-fit: cover !important;
+            border-radius: 6px;
+        }
+
+        #result {
+            display: none;
+            margin-top: 24px;
+            background: #F8FAFC;
+            border: 1.5px solid #F59E0B;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 14px rgba(245, 158, 11, 0.1);
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .member-check-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 14px;
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            transition: all 0.2s;
+        }
+
+        .member-check-row:hover {
+            background: #F8FAFC;
+            border-color: #CBD5E1;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 24px;
+        }
+
+        .metric-card {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 10px;
+            padding: 16px;
+            text-align: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+        }
+
+        .metric-value {
+            font-family: var(--font-brand);
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: #10B981;
+        }
+
+        .metric-label {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: #64748B;
+            letter-spacing: 0.5px;
+            margin-top: 4px;
+            font-weight: 600;
+        }
+
+        .controls-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+
+        .search-input-hud {
+            flex: 1;
+            min-width: 250px;
+            background: #FFFFFF;
+            border: 1px solid #CBD5E1;
+            border-radius: 6px;
+            padding: 10px 14px;
+            color: #080A0D;
+            font-family: var(--font-mono);
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .search-input-hud:focus {
+            border-color: #10B981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+        }
+
+        .action-btn-hud {
+            background: #36F58B;
+            border: 1px solid #10B981;
+            color: #080A0D;
+            font-family: var(--font-brand);
+            font-size: 0.9rem;
+            font-weight: 700;
+            padding: 10px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .action-btn-hud:hover {
+            background: #25d974;
+            transform: translateY(-1px);
+        }
+
+        .action-btn-gold {
+            border-color: #D97706;
+            color: #080A0D;
+            background: #FDE68A;
+        }
+
+        .action-btn-gold:hover {
+            background: #FCD34D;
+        }
+
+        .action-btn-green {
+            border-color: #10B981;
+            color: #080A0D;
+            background: #36F58B;
+        }
+
+        .action-btn-green:hover {
+            background: #25d974;
+        }
+
+        .camera-error-card {
+            background: #FFF1F2;
+            border: 1.5px solid #F43F5E;
+            border-radius: 8px;
+            padding: 16px 20px;
+            margin: 15px auto;
+            max-width: 520px;
+            font-family: var(--font-mono);
+            text-align: center;
+            color: #BE123C;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+            border: 1px solid #E2E8F0;
+            border-radius: 8px;
+            background: #FFFFFF;
+        }
+
+        .hud-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-family: var(--font-body);
+            font-size: 0.92rem;
+            text-align: left;
+        }
+
+        .hud-table th {
+            background: #F8FAFC;
+            color: #0F172A;
+            font-family: var(--font-brand);
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            padding: 14px 16px;
+            border-bottom: 2px solid #E2E8F0;
+        }
+
+        .hud-table td {
+            padding: 12px 16px;
+            border-bottom: 1px solid #F1F5F9;
+            color: #334155;
+        }
+
+        .hud-table tr:hover {
+            background: #F8FAFC;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 4px;
+            font-family: var(--font-mono);
+            font-size: 0.75rem;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+        }
+
+        .status-present {
+            background: #ECFDF5;
+            color: #065F46;
+            border: 1px solid #A7F3D0;
+        }
+
+        .status-absent {
+            background: #FEF2F2;
+            color: #991B1B;
+            border: 1px solid #FECACA;
+        }
+
+        .role-badge {
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 4px;
+            border: 1px solid #FDE68A;
+            color: #B45309;
+            background: #FFFBEB;
+            font-weight: 600;
+        }
+
+        .role-badge.leader {
+            background: #FEF3C7;
+            border-color: #FCD34D;
+        }
+
+        @media (max-width: 768px) {
+            .hud-nav {
+                flex-direction: column;
+                gap: 10px;
+                padding: 12px 15px;
+            }
+
+            .controls-bar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+        }
+
+        #login-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2147483640;
+            padding: 20px;
+            box-sizing: border-box;
+            transition: opacity 0.35s ease, visibility 0.35s ease;
+        }
+
+        .login-card-hud {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 16px;
+            padding: 42px 34px;
+            width: 100%;
+            max-width: 450px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.12);
+            position: relative;
+            animation: cardSlideIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+            box-sizing: border-box;
+        }
+
+        @keyframes cardSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(24px) scale(0.96);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        .login-icon-badge {
+            width: 72px;
+            height: 72px;
+            margin: 0 auto 20px auto;
+            border-radius: 50%;
+            background: #ECFDF5;
+            border: 2px solid #10B981;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.1rem;
+            color: #10B981;
+        }
+
+        .login-title-text {
+            font-family: var(--font-brand);
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #080A0D;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin: 0 0 6px 0;
+        }
+
+        .login-sub-text {
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            color: #64748B;
+            letter-spacing: 1px;
+            margin-bottom: 26px;
+        }
+
+        .login-field-group {
+            position: relative;
+            margin-bottom: 18px;
+            text-align: left;
+        }
+
+        .login-field-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #64748B;
+            font-size: 1rem;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        .login-input-field {
+            width: 100%;
+            padding: 13px 16px 13px 44px;
+            background: #FFFFFF;
+            border: 1.5px solid #CBD5E1;
+            border-radius: 8px;
+            color: #080A0D;
+            font-family: var(--font-mono);
+            font-size: 0.95rem;
+            letter-spacing: 0.5px;
+            outline: none;
+            transition: all 0.2s ease;
+            box-sizing: border-box;
+        }
+
+        .login-input-field:focus {
+            border-color: #10B981;
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+        }
+
+        .login-input-field::placeholder {
+            color: #94A3B8;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+        }
+
+        .pwd-toggle-btn {
+            position: absolute;
+            right: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: #64748B;
+            cursor: pointer;
+            font-size: 1.1rem;
+            padding: 4px;
+            transition: color 0.2s;
+            outline: none;
+            z-index: 2;
+        }
+
+        .pwd-toggle-btn:hover {
+            color: #080A0D;
+        }
+
+        .login-submit-btn {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            padding: 14px;
+            margin-top: 10px;
+            background: #36F58B;
+            border: 1.5px solid #10B981;
+            border-radius: 8px;
+            color: #080A0D;
+            font-family: var(--font-brand);
+            font-size: 1rem;
+            font-weight: 800;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(54, 245, 139, 0.3);
+            outline: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .login-submit-btn:hover {
+            background: #25d974;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(54, 245, 139, 0.4);
+        }
+
+        .login-submit-btn:active {
+            transform: translateY(1px);
+        }
+
+        .login-submit-btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .modal-overlay-hud {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(6px);
+            z-index: 2147483647;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content-hud {
+            background: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 12px;
+            padding: 26px 28px;
+            max-width: 440px;
+            width: 90vw;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+            animation: modalPop 0.2s ease-out;
+        }
+
+        @keyframes modalPop {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
+  <script src="/js/tailwind.min.js"></script>
+</head>
+
+<body>
+    <!-- SITE-WIDE 3D CYBER CORE AMBIENT BACKGROUND SYSTEM (RESTRAINED OPERATIONAL MODE) -->
+    <div class="cyber-core-ambient-layer" aria-hidden="true">
+        <div class="cyber-core-grid"></div>
+        <div class="cyber-core-glow-topright"></div>
+        <div class="cyber-core-glow-bottomleft"></div>
+        <svg class="cyber-core-circuits-svg" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+            <defs>
+                <linearGradient id="cyberTraceGradBlue" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" stop-color="#3985FF" stop-opacity="0.25" />
+                    <stop offset="50%" stop-color="#3985FF" stop-opacity="0.08" />
+                    <stop offset="100%" stop-color="#00D979" stop-opacity="0.2" />
+                </linearGradient>
+            </defs>
+            <path d="M 0,220 L 120,220 L 160,260 L 280,260" fill="none" stroke="url(#cyberTraceGradBlue)" stroke-width="1.2" stroke-dasharray="4,4" />
+            <circle cx="280" cy="260" r="3" fill="#3985FF" opacity="0.5" />
+        </svg>
+        <picture class="cyber-core-watermark" style="opacity: 0.08; width: 340px; height: 340px; top: 140px; right: -70px;">
+            <source srcset="/assets/brand/cyber_globe_art.webp" type="image/webp" />
+            <img src="/assets/brand/cyber_globe_art.png" alt="" class="w-full h-full object-contain select-none" />
+        </picture>
+    </div>
+
+<!-- TOP INSTITUTIONAL COLLEGE HEADER (CLEAN SWISS LIGHT 3-TIER ARCHITECTURE) -->
+  <header class="swiss-institutional-header" role="banner">
+    <!-- Tier 1: College Branding Strip -->
+    <div class="swiss-college-branding">
+      <div class="swiss-branding-container">
+        <a href="https://prathyusha.edu.in" target="_blank" rel="noopener noreferrer" class="swiss-college-seal-link" title="Prathyusha Engineering College - Estd. 2001">
+          <img src="/assets/brand/PEC Logo.png" alt="Prathyusha Engineering College Seal" class="swiss-college-seal" width="64" height="64" />
+        </a>
+        <div class="swiss-college-details">
+          <div class="swiss-college-name">PRATHYUSHA ENGINEERING COLLEGE</div>
+          <div class="swiss-college-autonomous">[AN AUTONOMOUS INSTITUTION]</div>
+          <div class="swiss-college-accreditation">
+            <span class="accred-line">Approved by AICTE &amp; Affiliated to Anna University, NAAC "A" Grade Accredited Institution</span>
+            <span class="accred-line-sep">•</span>
+            <span class="accred-line">National Board of Accreditation (NBA) Accredited Programmes</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tier 2: Institutional & Partner Logo Strip -->
+    <div class="swiss-partner-strip">
+      <div class="swiss-partner-container">
+        <img src="/assets/brand/Header(2nd).jpeg" alt="Institutional Accreditations &amp; Recognitions: Autonomous, IIC, Anna University, NAAC, AICTE, NBA, IdeaLab, GDG, IEEE, Rotaract" class="swiss-partner-logos-img" />
+      </div>
+    </div>
+  </header>
+
+    <!-- TOP INSTITUTIONAL HEADER BAR -->
+    <div class="swiss-top-bar">
+        <div class="swiss-top-bar-container">
+            <div class="swiss-header-org-block">
+                <div class="swiss-header-org-title">Organized By</div>
+                <div class="swiss-header-org-card">
+                    <img src="/assets/brand/PEC Logo.png" alt="Prathyusha Engineering College" class="swiss-header-org-logo">
+                    <div class="swiss-header-org-info">
+                        <div class="swiss-header-dept">Department of Cyber Security</div>
+                        <div class="swiss-header-college">Prathyusha Engineering College</div>
+                        <div class="swiss-header-loc">Chennai, India</div>
+                    </div>
+                </div>
+            </div>
+            <div class="swiss-top-meta">
+                <span class="swiss-top-badge badge-green"><i class="fas fa-award"></i> NAAC "A" GRADE</span>
+                <span class="swiss-top-badge badge-blue"><i class="fas fa-university"></i> AUTONOMOUS</span>
+                <span class="swiss-top-badge badge-red"><i class="fas fa-globe"></i> HYBRID CTF 2027</span>
+            </div>
+        </div>
+    </div>
+
+    
+    <div id="login-overlay">
+        <div class="login-card-hud">
+
+            <div class="login-icon-badge">
+                <i class="fas fa-qrcode"></i>
+            </div>
+
+            <h2 class="login-title-text">ATTENDANCE ACCESS</h2>
+            <div class="login-sub-text">AUTHENTICATE OPERATIVE CLEARANCE</div>
+
+            <form id="attendance-login-form" onsubmit="event.preventDefault(); event.stopPropagation(); checkAttendanceLogin(); return false;" autocomplete="off">
+
+                <div class="login-field-group">
+                    <i class="fas fa-user-astronaut login-field-icon"></i>
+                    <input type="text" id="attendance-user" aria-label="Operative username" class="login-input-field" placeholder="Enter Operative Name (e.g. admin)"
+                        autocomplete="off" autofocus
+                        onkeydown="if(event.key==='Enter'){event.preventDefault(); event.stopPropagation(); checkAttendanceLogin(); return false;}">
+                </div>
+
+                <div class="login-field-group" style="position: relative;">
+                    <i class="fas fa-lock login-field-icon"></i>
+                    <input type="password" id="attendance-pass" aria-label="Operative security passcode" class="login-input-field"
+                        placeholder="Enter Security Key / Password" autocomplete="new-password"
+                        style="padding-right: 48px;"
+                        onkeydown="if(event.key==='Enter'){event.preventDefault(); event.stopPropagation(); checkAttendanceLogin(); return false;}">
+                    <button type="button" id="toggle-pwd-btn" class="pwd-toggle-btn"
+                        aria-label="Toggle password visibility">
+                        <i class="fas fa-eye" id="toggle-icon"></i>
+                    </button>
+                </div>
+
+                <button type="submit" onclick="checkAttendanceLogin();" class="login-submit-btn" id="login-btn">
+                    <i class="fas fa-unlock-alt"></i> UNLOCK ATTENDANCE
+                </button>
+                <div id="login-feedback" style="margin-top: 14px; font-family: var(--font-mono); font-size: 0.85rem; text-align: center; display: none;"></div>
+            </form>
+
+            <div style="margin-top: 25px; font-family: var(--font-mono); font-size: 0.8rem; color: #8b9bb4;">
+                <a href="/index.html"
+                    style="color: var(--doom-gold); text-decoration: none; display: inline-flex; align-items: center; gap: 6px;">
+                    <i class="fas fa-arrow-left"></i> [ RETURN TO PORTAL HOME ]
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+    
+    <nav class="hud-nav">
+        <div class="hud-brand">
+            <i class="fas fa-qrcode text-green" style="font-size: 1.4rem;"></i>
+            <h1>XPLOITX 2.0 <span>ATTENDANCE</span></h1>
+        </div>
+        <div class="hud-status" id="terminal-status-badge" style="display: none;">
+            <span class="status-dot"></span> SCANNER TERMINAL ONLINE
+            <span id="operator-badge"
+                style="margin-left: 12px; color: var(--doom-gold); border-left: 1px solid rgba(255,255,255,0.2); padding-left: 12px; font-family: var(--font-mono);">
+                <i class="fas fa-user-shield"></i> <span id="operator-name">AUTHENTICATED</span>
+            </span>
+        </div>
+        <div class="nav-links">
+            <a href="/index.html" class="nav-btn"><i class="fas fa-home"></i> [ PORTAL HOME ]</a>
+            <button id="attendance-logout-btn" onclick="logoutAttendance()" class="nav-btn"
+                style="background: rgba(255,0,85,0.15); border-color: var(--deep-magenta); color: #ff6b8b; cursor: pointer;">
+                <i class="fas fa-sign-out-alt"></i> [ LOGOUT ]
+            </button>
+        </div>
+    </nav>
+
+    
+    <div class="container" id="terminal-content" style="display: none;">
+
+        
+        <div class="tab-controls">
+            <button id="btn-scan" class="tab-btn active" onclick="switchTab('scan')">
+                <i class="fas fa-camera"></i> SCAN PASS QR
+            </button>
+            <button id="btn-details" class="tab-btn" onclick="switchTab('details')">
+                <i class="fas fa-database"></i> ATTENDANCE DATABASE
+            </button>
+        </div>
+
+        
+        <div id="scan-section" class="hud-panel">
+            <div class="hud-panel-title">
+                <span>&gt;_ SCAN_ENTRY_PASS</span>
+                <span style="font-family: var(--font-mono); font-size: 0.75rem; color: #8b9bb4;">SYSTEM VERIFICATION ACTIVE</span>
+            </div>
+
+            <p style="color: #8b9bb4; font-size: 0.9rem; margin-bottom: 16px; text-align: center;">
+                Position participant QR entry pass within the scanner frame, or enter Team ID manually below.
+            </p>
+
+            <!-- Manual Team ID Input Bar -->
+            <div style="display: flex; gap: 10px; max-width: 480px; margin: 0 auto 18px auto; justify-content: center; align-items: center; flex-wrap: wrap;">
+                <input type="text" id="manual-team-id-input" aria-label="Enter Team ID for manual check-in" class="search-input-hud" placeholder="Enter Team ID (e.g. XCTF-27-0001)"
+                    style="text-transform: uppercase; padding: 9px 14px; font-size: 0.9rem;"
+                    onkeydown="if(event.key==='Enter'){event.preventDefault(); lookupManualTeamId();}">
+                <button type="button" id="manual-lookup-btn" onclick="lookupManualTeamId()" class="action-btn-hud action-btn-green" style="padding: 9px 18px; font-size: 0.88rem;">
+                    <i class="fas fa-search"></i> VERIFY SQUAD
+                </button>
+            </div>
+
+            <!-- Scanner Controls Toolbar -->
+            <div class="scanner-toolbar" style="display: flex; justify-content: center; align-items: center; gap: 10px; margin-bottom: 16px; flex-wrap: wrap;">
+                <select id="camera-select" aria-label="Select QR scanner camera" onchange="onCameraSelectChange()" class="search-input-hud" style="display: none; max-width: 240px; padding: 7px 12px; font-size: 0.85rem; height: auto;">
+                    <option value="">Detecting cameras...</option>
+                </select>
+                <button type="button" onclick="requestCameraPermissionAndStart()" class="action-btn-hud" style="font-size: 0.82rem; padding: 7px 14px;" title="Restart camera video stream">
+                    <i class="fas fa-camera"></i> [ RESTART CAMERA ]
+                </button>
+            </div>
+
+            <div id="scanner-wrapper">
+                <div id="reader"></div>
+            </div>
+
+            <div id="error-msg" style="display: none; margin-top: 15px;"></div>
+
+            <!-- Verification / Attendance Marking Section -->
+            <div id="result">
+                <div id="scan-feedback"></div>
+                <div id="team-details"></div>
+                <div style="margin-top: 15px; text-align: center;">
+                    <button onclick="resumeScanning()" class="action-btn-hud action-btn-gold" style="font-size: 0.85rem;">
+                        <i class="fas fa-redo"></i> [ SCAN ANOTHER PASS ]
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        
+        <div id="details-section" class="hud-panel" style="display: none;">
+            <div class="hud-panel-title">
+                <span>&gt;_ ATTENDANCE_REGISTRY</span>
+                <span style="font-family: var(--font-mono); font-size: 0.75rem; color: var(--doom-green);">ENCRYPTED ARCHIVE</span>
+            </div>
+
+            
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="metric-value" id="stat-total">0</div>
+                    <div class="metric-label">TOTAL OPERATIVES</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="stat-present" style="color: var(--doom-green);">0</div>
+                    <div class="metric-label">PRESENT (ON-PREM)</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="stat-absent" style="color: var(--deep-magenta);">0</div>
+                    <div class="metric-label">CURRENTLY ABSENT</div>
+                </div>
+                <div class="metric-card">
+                    <div class="metric-value" id="stat-rate" style="color: var(--electric-blue);">0%</div>
+                    <div class="metric-label">CHECK-IN RATE</div>
+                </div>
+            </div>
+
+            
+            <div class="controls-bar">
+                <input type="text" id="attendance-search" aria-label="Search attendance table by Team ID, name, or college" class="search-input-hud"
+                    placeholder="🔍 Search Team ID, Name, College..." onkeyup="filterAttendanceTable()">
+
+                <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+                    <button type="button" onclick="loadAttendance()" class="action-btn-hud"><i class="fas fa-sync"></i> [ REFRESH ]</button>
+                    <button type="button" id="btn-export-csv" onclick="exportAttendanceCSV()" class="action-btn-hud action-btn-green"><i class="fas fa-file-csv"></i> [ EXPORT CSV ]</button>
+                    <button type="button" onclick="downloadPDF()" class="action-btn-hud action-btn-gold"><i class="fas fa-file-pdf"></i> [ EXPORT PDF ]</button>
+                </div>
+            </div>
+
+            
+            <div class="table-wrapper">
+                <table class="hud-table">
+                    <thead>
+                        <tr>
+                            <th>S.NO</th>
+                            <th>TEAM ID</th>
+                            <th>OPERATIVE NAME</th>
+                            <th>ROLE</th>
+                            <th>COLLEGE / INSTITUTION</th>
+                            <th>ATTENDANCE STATUS</th>
+                            <th>CHECK-IN TIMESTAMP</th>
+                        </tr>
+                    </thead>
+                    <tbody id="attendance-body">
+                        <tr>
+                            <td colspan="7" style="text-align: center; padding: 30px; color: #8b9bb4;">
+                                Connecting to database stream...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    
+    <script>
+        let html5QrCode = null;
+        let isScanning = false;
+        let selectedCameraId = null;
+        let availableCameras = [];
+        let attendanceRawData = [];
+        const config = { fps: 10, qrbox: { width: 250, height: 250 } };
+
+        function formatEntryTime(entryTime) {
+            if (!entryTime) return '-';
+            try {
+                let d;
+                if (entryTime instanceof Date) {
+                    d = entryTime;
+                } else if (typeof entryTime === 'string') {
+                    const cleanStr = entryTime.trim();
+                    if (cleanStr.includes('T')) {
+                        d = new Date(cleanStr);
+                    } else if (cleanStr.includes(' ')) {
+                        d = new Date(cleanStr.replace(' ', 'T') + 'Z');
+                    } else {
+                        d = new Date(cleanStr);
+                    }
+                } else {
+                    d = new Date(entryTime);
+                }
+
+                if (isNaN(d.getTime())) return '-';
+
+                return d.toLocaleString('en-IN', {
+                    day: '2-digit',
+                    month: 'short',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    hour12: true
+                });
+            } catch (e) {
+                return '-';
+            }
+        }
+
+        let API_BASE_URL = '';
+        const currentHostname = window.location.hostname;
+        const currentProtocol = window.location.protocol;
+        const currentPort = window.location.port;
+
+        if (currentProtocol === 'file:') {
+            API_BASE_URL = 'http://localhost:3000';
+        } else if (currentPort === '5500' || currentPort === '5501') {
+            API_BASE_URL = `http://${currentHostname || 'localhost'}:3000`;
+        } else {
+            API_BASE_URL = '';
+        }
+
+        let inMemoryAttendanceToken = null;
+        let inMemoryAttendanceUser = null;
+
+        window.alertCallback = null;
+        window.showCustomAlert = function (message, callback) {
+            window.alertCallback = typeof callback === 'function' ? callback : null;
+            let overlay = document.getElementById('custom-alert-overlay');
+            if (!overlay) {
+                overlay = document.createElement('div');
+                overlay.id = 'custom-alert-overlay';
+                overlay.className = 'modal-overlay-hud';
+                overlay.style.zIndex = '2147483647';
+                overlay.innerHTML = `
+                    <div class="modal-content-hud" style="max-width: 420px; text-align: center;">
+                        <h2 style="color: var(--doom-green); border-bottom: 1px solid rgba(0, 255, 102, 0.2); padding-bottom: 10px; margin-bottom: 18px; font-family: var(--font-brand); font-size: 1.2rem;">&gt;_ SYSTEM_ALERT</h2>
+                        <div id="custom-alert-msg" style="color: #fff; margin-bottom: 24px; font-family: var(--font-mono); font-size: 1rem; line-height: 1.5;"></div>
+                        <button id="custom-alert-ack-btn" onclick="window.closeCustomAlert()" class="action-btn-hud action-btn-green" style="width: 100%; justify-content: center;">[ ACKNOWLEDGE ]</button>
+                    </div>
+                `;
+                document.body.appendChild(overlay);
+            }
+            const msgDiv = document.getElementById('custom-alert-msg');
+            if (msgDiv) msgDiv.innerHTML = message;
+            overlay.style.display = 'flex';
+            setTimeout(() => {
+                const ackBtn = document.getElementById('custom-alert-ack-btn');
+                if (ackBtn) ackBtn.focus();
+            }, 50);
+        };
+
+        window.closeCustomAlert = function () {
+            const overlay = document.getElementById('custom-alert-overlay');
+            if (overlay) overlay.style.display = 'none';
+            if (typeof window.alertCallback === 'function') {
+                const cb = window.alertCallback;
+                window.alertCallback = null;
+                cb();
+            }
+        };
+
+        window.addEventListener('keydown', function (e) {
+            const overlay = document.getElementById('custom-alert-overlay');
+            if (overlay && overlay.style.display === 'flex') {
+                if (e.key === 'Enter' || e.key === 'Escape' || e.key === ' ') {
+                    e.preventDefault();
+                    window.closeCustomAlert();
+                }
+            }
+        });
+
+        function setupPasswordToggle() {
+            const toggleBtn = document.getElementById('toggle-pwd-btn');
+            const passInput = document.getElementById('attendance-pass');
+            const toggleIcon = document.getElementById('toggle-icon');
+            if (toggleBtn && passInput && toggleIcon) {
+                toggleBtn.onclick = () => {
+                    const isPassword = passInput.type === 'password';
+                    passInput.type = isPassword ? 'text' : 'password';
+                    toggleIcon.className = isPassword ? 'fas fa-eye-slash' : 'fas fa-eye';
+                };
+            }
+        }
+
+        function resetAttendanceLoginForm() {
+            const userEl = document.getElementById('attendance-user');
+            const passEl = document.getElementById('attendance-pass');
+            const btn = document.getElementById('login-btn');
+            const feedbackEl = document.getElementById('login-feedback');
+            const toggleIcon = document.getElementById('toggle-icon');
+
+            if (userEl) {
+                userEl.value = '';
+            }
+            if (passEl) {
+                passEl.value = '';
+                passEl.type = 'password';
+            }
+            if (toggleIcon) {
+                toggleIcon.className = 'fas fa-eye';
+            }
+            if (btn) {
+                btn.innerHTML = '<i class="fas fa-unlock-alt"></i> UNLOCK ATTENDANCE';
+                btn.disabled = false;
+                btn.style.background = '';
+                btn.style.borderColor = '';
+            }
+            if (feedbackEl) {
+                feedbackEl.style.display = 'none';
+                feedbackEl.innerText = '';
+                feedbackEl.style.color = '';
+            }
+        }
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        async function checkAttendanceLogin() {
+            const userEl = document.getElementById('attendance-user');
+            const passEl = document.getElementById('attendance-pass');
+            const u = userEl ? userEl.value.trim() : '';
+            const p = passEl ? passEl.value.trim() : '';
+            const btn = document.getElementById('login-btn');
+            const feedbackEl = document.getElementById('login-feedback');
+
+            if (feedbackEl) {
+                feedbackEl.style.display = 'none';
+                feedbackEl.innerText = '';
+            }
+
+            if (!u || !p) {
+                const msg = 'ACCESS DENIED: Please enter both Operative Name and Security Key.';
+                if (feedbackEl) {
+                    feedbackEl.style.display = 'block';
+                    feedbackEl.style.color = 'var(--deep-magenta)';
+                    feedbackEl.innerText = msg;
+                }
+                showCustomAlert(msg);
+                if (!u && userEl) userEl.focus();
+                else if (!p && passEl) passEl.focus();
+                return;
+            }
+
+            if (btn) {
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> AUTHENTICATING...';
+                btn.disabled = true;
+            }
+
+            const controller = new AbortController();
+            const timeoutId = setTimeout(() => controller.abort(), 15000);
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/attendance/login`, {
+                    method: 'POST',
+                    credentials: 'omit',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: u, password: p }),
+                    signal: controller.signal
+                });
+                clearTimeout(timeoutId);
+
+                const data = await response.json().catch(() => ({}));
+
+                if (response.ok && data.success) {
+                    inMemoryAttendanceToken = data.token;
+                    inMemoryAttendanceUser = data.user;
+                    try {
+                        sessionStorage.removeItem('xploitx_active_session');
+                        sessionStorage.removeItem('xploitx_active_user');
+                        localStorage.removeItem('xploitx_active_session');
+                        localStorage.removeItem('xploitx_active_user');
+                        document.cookie = "attendance_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+                    } catch (e) { }
+
+                    if (btn) {
+                        btn.innerHTML = '<i class="fas fa-check-circle"></i> ACCESS GRANTED';
+                        btn.style.background = 'linear-gradient(135deg, rgba(0, 255, 102, 0.6) 0%, rgba(0, 200, 80, 0.8) 100%)';
+                        btn.style.borderColor = 'var(--doom-green)';
+                    }
+
+                    if (feedbackEl) {
+                        feedbackEl.style.display = 'block';
+                        feedbackEl.style.color = 'var(--doom-green)';
+                        feedbackEl.innerText = `✓ ACCESS GRANTED: OPERATIVE ${(data.user || 'OPERATIVE').toUpperCase()}`;
+                    }
+
+                    setTimeout(() => {
+                        unlockTerminal(data.user);
+                    }, 400);
+                    return;
+                } else {
+                    const errMsg = data.error || 'Invalid operative name or security key.';
+                    if (btn) {
+                        btn.innerHTML = '<i class="fas fa-times-circle"></i> ACCESS DENIED';
+                        btn.style.background = 'linear-gradient(135deg, rgba(255, 0, 85, 0.4) 0%, rgba(180, 0, 60, 0.6) 100%)';
+                        btn.style.borderColor = 'var(--deep-magenta)';
+                    }
+                    if (feedbackEl) {
+                        feedbackEl.style.display = 'block';
+                        feedbackEl.style.color = 'var(--deep-magenta)';
+                        feedbackEl.innerText = errMsg;
+                    }
+                    showCustomAlert('ACCESS DENIED: ' + errMsg);
+                    if (passEl) passEl.value = '';
+                }
+            } catch (err) {
+                if (btn) {
+                    btn.innerHTML = '<i class="fas fa-exclamation-triangle"></i> CONNECTION ERROR';
+                    btn.style.background = 'linear-gradient(135deg, rgba(255, 0, 85, 0.4) 0%, rgba(180, 0, 60, 0.6) 100%)';
+                    btn.style.borderColor = 'var(--deep-magenta)';
+                }
+                const connMsg = err.name === 'AbortError'
+                    ? "Connection timed out. Backend server took too long to respond."
+                    : `Unable to reach backend server at ${API_BASE_URL || 'http://localhost:3000'}. Please ensure the server is running ('npm start').`;
+                if (feedbackEl) {
+                    feedbackEl.style.display = 'block';
+                    feedbackEl.style.color = 'var(--deep-magenta)';
+                    feedbackEl.innerText = connMsg;
+                }
+                showCustomAlert(connMsg);
+            } finally {
+                clearTimeout(timeoutId);
+                setTimeout(() => {
+                    if (btn && !inMemoryAttendanceToken) {
+                        btn.innerHTML = '<i class="fas fa-unlock-alt"></i> UNLOCK ATTENDANCE';
+                        btn.disabled = false;
+                        btn.style.background = '';
+                        btn.style.borderColor = '';
+                    }
+                }, 1800);
+            }
+        }
+        window.checkAttendanceLogin = checkAttendanceLogin;
+
+        function bindAttendanceLoginEvents() {
+            const form = document.getElementById('attendance-login-form');
+            const btn = document.getElementById('login-btn');
+            const logoutBtn = document.getElementById('attendance-logout-btn');
+            if (form && !form.dataset.bound) {
+                form.dataset.bound = "true";
+                form.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    checkAttendanceLogin();
+                });
+            }
+            if (btn && !btn.dataset.bound) {
+                btn.dataset.bound = "true";
+                btn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    checkAttendanceLogin();
+                });
+            }
+            if (logoutBtn && !logoutBtn.dataset.bound) {
+                logoutBtn.dataset.bound = "true";
+                logoutBtn.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    logoutAttendance();
+                });
+            }
+        }
+        bindAttendanceLoginEvents();
+
+        function lookupManualTeamId() {
+            const input = document.getElementById('manual-team-id-input');
+            const val = input ? input.value.trim().toUpperCase() : '';
+            if (!val) {
+                showCustomAlert('Please enter a valid Team ID (e.g. XCTF-27-0001).');
+                return;
+            }
+            processAttendance(val);
+        }
+        window.lookupManualTeamId = lookupManualTeamId;
+
+        function unlockTerminal(user) {
+            const overlay = document.getElementById('login-overlay');
+            if (overlay) {
+                overlay.style.setProperty('display', 'none', 'important');
+            }
+
+            const termContent = document.getElementById('terminal-content');
+            if (termContent) {
+                termContent.style.display = 'block';
+            }
+
+            const statusBadge = document.getElementById('terminal-status-badge');
+            if (statusBadge) {
+                statusBadge.style.display = 'inline-flex';
+            }
+
+            const opEl = document.getElementById('operator-name');
+            if (opEl && user) {
+                opEl.innerText = user.toUpperCase();
+            }
+
+            resetAttendanceLoginForm();
+
+            initScannerLib();
+            switchTab('scan');
+        }
+
+        function handleAuthExpired(isManualLogout = false) {
+            inMemoryAttendanceToken = null;
+            inMemoryAttendanceUser = null;
+            try {
+                sessionStorage.removeItem('xploitx_active_session');
+                sessionStorage.removeItem('xploitx_active_user');
+                localStorage.removeItem('xploitx_active_session');
+                localStorage.removeItem('xploitx_active_user');
+                document.cookie = "attendance_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+            } catch (e) { }
+            stopScanner();
+
+            const termContent = document.getElementById('terminal-content');
+            if (termContent) termContent.style.display = 'none';
+
+            const statusBadge = document.getElementById('terminal-status-badge');
+            if (statusBadge) statusBadge.style.display = 'none';
+
+            const resBox = document.getElementById('result');
+            if (resBox) resBox.style.display = 'none';
+
+            const detBox = document.getElementById('team-details');
+            if (detBox) detBox.innerHTML = '';
+
+            const bodyBox = document.getElementById('attendance-body');
+            if (bodyBox) bodyBox.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 25px; color: #8b9bb4;">Terminal Locked. Authentication required.</td></tr>';
+
+            const opEl = document.getElementById('operator-name');
+            if (opEl) opEl.innerText = 'AUTHENTICATED';
+
+            const overlay = document.getElementById('login-overlay');
+            if (overlay) overlay.style.setProperty('display', 'flex', 'important');
+
+            resetAttendanceLoginForm();
+
+            const userEl = document.getElementById('attendance-user');
+            if (userEl) userEl.focus();
+
+            if (isManualLogout) {
+                showCustomAlert('LOGGED OUT: Operative terminal locked. Please enter your operative name and security key to authenticate.');
+            } else {
+                showCustomAlert('SESSION TERMINATED: Terminal has been locked. Please authenticate to regain access.');
+            }
+        }
+
+        function logoutAttendance() {
+            try {
+                const userToLogout = inMemoryAttendanceUser || 'Operative';
+                const tokenToLogout = inMemoryAttendanceToken;
+
+                inMemoryAttendanceToken = null;
+                inMemoryAttendanceUser = null;
+                try {
+                    sessionStorage.removeItem('xploitx_active_session');
+                    sessionStorage.removeItem('xploitx_active_user');
+                    localStorage.removeItem('xploitx_active_session');
+                    localStorage.removeItem('xploitx_active_user');
+                    document.cookie = "attendance_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+                } catch (e) { }
+
+                if (tokenToLogout || userToLogout) {
+                    fetch(`${API_BASE_URL}/api/attendance/logout`, {
+                        method: 'POST',
+                        credentials: 'omit',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            ...(tokenToLogout ? { 'Authorization': `Bearer ${tokenToLogout}` } : {})
+                        },
+                        body: JSON.stringify({ username: userToLogout }),
+                        keepalive: true
+                    }).catch(() => { });
+                }
+                handleAuthExpired(true);
+            } catch (err) {
+                console.error("Attendance logout error:", err);
+                handleAuthExpired(true);
+            }
+        }
+        window.logoutAttendance = logoutAttendance;
+
+        function getAuthHeaders(extraHeaders = {}) {
+            const headers = { ...extraHeaders };
+            if (inMemoryAttendanceToken) {
+                headers['Authorization'] = `Bearer ${inMemoryAttendanceToken}`;
+            }
+            return headers;
+        }
+
+        function initScannerLib() {
+            try {
+                if (typeof Html5Qrcode === 'undefined') {
+                    console.warn("Html5Qrcode library not loaded yet");
+                    return;
+                }
+                if (!html5QrCode) {
+                    html5QrCode = new Html5Qrcode("reader");
+                }
+            } catch (e) {
+                console.error("Lib Init Failed", e);
+                displayCameraError(e);
+            }
+        }
+
+        async function updateCameraList() {
+            const select = document.getElementById('camera-select');
+            if (!select) return;
+            try {
+                if (typeof Html5Qrcode === 'undefined' || !Html5Qrcode.getCameras) return;
+                const devices = await Html5Qrcode.getCameras();
+                // Filter strictly for back/rear cameras only, excluding front/user/selfie cameras
+                const backCameras = (devices || []).filter(cam => {
+                    const label = (cam.label || '').toLowerCase();
+                    return !/front|user|selfie|face|facetime/i.test(label);
+                });
+
+                availableCameras = backCameras.length > 0 ? backCameras : [];
+                select.innerHTML = '';
+                if (availableCameras.length > 1) {
+                    availableCameras.forEach((cam, idx) => {
+                        const opt = document.createElement('option');
+                        opt.value = cam.id;
+                        opt.innerText = cam.label || `Back Camera ${idx + 1}`;
+                        select.appendChild(opt);
+                    });
+
+                    if (!selectedCameraId || !availableCameras.some(c => c.id === selectedCameraId)) {
+                        const backCam = availableCameras.find(c => /back|rear|environment/i.test(c.label));
+                        selectedCameraId = backCam ? backCam.id : availableCameras[0].id;
+                    }
+                    select.value = selectedCameraId;
+                    select.style.display = 'inline-block';
+                } else if (availableCameras.length === 1) {
+                    selectedCameraId = availableCameras[0].id;
+                    select.style.display = 'none';
+                } else {
+                    select.style.display = 'none';
+                }
+            } catch (e) {
+                console.warn("Camera list query suppressed", e);
+            }
+        }
+
+        async function onCameraSelectChange() {
+            const select = document.getElementById('camera-select');
+            if (!select) return;
+            selectedCameraId = select.value;
+            await stopScanner();
+            await startScanner();
+        }
+
+        function switchTab(tab) {
+            const btnScan = document.getElementById('btn-scan');
+            const btnDetails = document.getElementById('btn-details');
+            const secScan = document.getElementById('scan-section');
+            const secDetails = document.getElementById('details-section');
+
+            if (!btnScan || !btnDetails || !secScan || !secDetails) return;
+
+            if (tab === 'scan') {
+                btnScan.classList.add('active');
+                btnDetails.classList.remove('active');
+                secScan.style.display = 'block';
+                secDetails.style.display = 'none';
+                startScanner();
+            } else {
+                btnDetails.classList.add('active');
+                btnScan.classList.remove('active');
+                secScan.style.display = 'none';
+                secDetails.style.display = 'block';
+                stopScanner();
+                loadAttendance();
+            }
+        }
+
+        function isPermissionError(err) {
+            const msg = (err && (err.message || err.name || err.toString())) || '';
+            return /NotAllowedError|Permission denied|Permission dismissed|denied|permission/i.test(msg);
+        }
+
+        function displayCameraError(err) {
+            const errorEl = document.getElementById('error-msg');
+            if (!errorEl) return;
+
+            const errStr = (err && (err.message || err.name || err.toString())) || '';
+            const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+            const isInsecure = (!window.isSecureContext && !isLocal) || errStr === 'INSECURE_CONTEXT';
+            const isPermDenied = isPermissionError(err);
+            const isNotFound = /NotFoundError|DevicesNotFoundError|NO_CAMERA_FOUND/i.test(errStr);
+            const isNoBackCam = /NO_BACK_CAMERA_FOUND/i.test(errStr);
+            const isNotReadable = /NotReadableError|TrackStartError|already in use|device busy/i.test(errStr);
+
+            let title = "CAMERA ACCESS ERROR";
+            let details = "";
+            let guide = "";
+
+            if (isInsecure) {
+                title = "SECURE CONTEXT REQUIRED (HTTPS / LOCALHOST)";
+                details = "Modern browsers strictly block live camera video over insecure HTTP.";
+                guide = `
+                    <div style="text-align: left; margin: 10px 0; font-size: 0.82rem; line-height: 1.5; color: #cbd5e1;">
+                        • Access via <strong>localhost</strong> on this machine, or<br>
+                        • Serve the application over <strong>HTTPS</strong>.
+                    </div>
+                `;
+            } else if (isPermDenied) {
+                title = "CAMERA PERMISSION DENIED";
+                details = "Camera access was blocked by your browser or operating system settings.";
+                guide = `
+                    <div style="text-align: left; margin: 10px 0; font-size: 0.82rem; line-height: 1.5; color: #cbd5e1;">
+                        <strong>How to unblock camera access:</strong><br>
+                        1. Click the <strong>lock 🔒 or tune/settings icon</strong> in your browser address bar.<br>
+                        2. Under Permissions, set <strong>Camera</strong> to <strong>Allow</strong>.<br>
+                        3. If your OS (Windows / Android / iOS) prompts for camera permissions, tap <strong>Allow</strong>.<br>
+                        4. Click <strong>[ REQUEST PERMISSION & RETRY ]</strong> below.
+                    </div>
+                `;
+            } else if (isNoBackCam) {
+                title = "NO BACK CAMERA DETECTED";
+                details = "Front camera scanning is disabled. No rear/back camera was found on this device.";
+                guide = `<div style="text-align: left; margin: 10px 0; font-size: 0.82rem; color: #cbd5e1;">Please connect or switch to a device equipped with a rear-facing camera.</div>`;
+            } else if (isNotFound) {
+                title = "NO CAMERA DEVICE DETECTED";
+                details = "No webcam or video capture device was found on this system.";
+                guide = `<div style="text-align: left; margin: 10px 0; font-size: 0.82rem; color: #cbd5e1;">Please connect a camera to scan entry passes.</div>`;
+            } else if (isNotReadable) {
+                title = "CAMERA HARDWARE BUSY";
+                details = "Camera is currently locked or in use by another app (e.g. Teams, Zoom, or another tab).";
+                guide = `<div style="text-align: left; margin: 10px 0; font-size: 0.82rem; color: #cbd5e1;">Close other applications using your webcam and click Retry.</div>`;
+            } else {
+                title = "CAMERA INITIALIZATION ERROR";
+                details = errStr || "Unable to acquire video stream from camera.";
+            }
+
+            errorEl.innerHTML = `
+                <div class="camera-error-card">
+                    <div style="display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--deep-magenta); font-weight: bold; font-size: 0.95rem; margin-bottom: 8px;">
+                        <i class="fas fa-exclamation-triangle"></i> ${title}
+                    </div>
+                    <p style="color: #ff99bb; font-size: 0.85rem; margin-bottom: 8px;">${details}</p>
+                    ${guide}
+                    <div style="display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 14px;">
+                        <button type="button" onclick="requestCameraPermissionAndStart()" class="action-btn-hud action-btn-green" style="font-size: 0.8rem; padding: 8px 14px;">
+                            <i class="fas fa-sync"></i> [ REQUEST PERMISSION & RETRY ]
+                        </button>
+                    </div>
+                </div>
+            `;
+            errorEl.style.display = 'block';
+        }
+
+        async function requestCameraPermissionAndStart() {
+            const errorEl = document.getElementById('error-msg');
+            if (errorEl) {
+                errorEl.innerHTML = '<div style="color: var(--electric-blue); font-family: var(--font-mono); text-align: center; padding: 10px;"><i class="fas fa-spinner fa-spin"></i> Requesting back camera authorization...</div>';
+                errorEl.style.display = 'block';
+            }
+
+            try {
+                if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+                    stream.getTracks().forEach(track => track.stop());
+                }
+            } catch (permErr) {
+                console.warn("Direct getUserMedia test failed", permErr);
+            }
+
+            await stopScanner();
+            await startScanner();
+        }
+
+        async function startScanner() {
+            try {
+                if (html5QrCode && html5QrCode.isScanning) return;
+                initScannerLib();
+                if (!html5QrCode) return;
+
+                const errorEl = document.getElementById('error-msg');
+                if (errorEl) errorEl.style.display = 'none';
+
+                const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
+                if (!window.isSecureContext && !isLocal) {
+                    throw new Error("INSECURE_CONTEXT");
+                }
+
+                // Strategy 1: Specific camera selected from back cameras list
+                if (selectedCameraId) {
+                    await html5QrCode.start(
+                        selectedCameraId,
+                        config,
+                        onScanSuccess,
+                        onScanFailure
+                    );
+                    isScanning = true;
+                    await updateCameraList();
+                    return;
+                }
+
+                // Strategy 2: facingMode environment (back camera only)
+                try {
+                    await html5QrCode.start(
+                        { facingMode: "environment" },
+                        config,
+                        onScanSuccess,
+                        onScanFailure
+                    );
+                    isScanning = true;
+                    await updateCameraList();
+                    return;
+                } catch (envErr) {
+                    if (isPermissionError(envErr)) throw envErr;
+                    console.warn("facingMode 'environment' direct start failed, searching device list for rear camera...", envErr);
+                }
+
+                // Strategy 3: Enumerate cameras and find dedicated back/rear camera device
+                if (typeof Html5Qrcode !== 'undefined' && Html5Qrcode.getCameras) {
+                    const cameras = await Html5Qrcode.getCameras();
+                    if (cameras && cameras.length > 0) {
+                        const backCam = cameras.find(c => /back|rear|environment/i.test(c.label)) 
+                            || cameras.find(c => !/front|user|selfie|face|facetime/i.test(c.label))
+                            || cameras[0];
+
+                        if (backCam) {
+                            selectedCameraId = backCam.id;
+                            await html5QrCode.start(
+                                selectedCameraId,
+                                config,
+                                onScanSuccess,
+                                onScanFailure
+                            );
+                            isScanning = true;
+                            await updateCameraList();
+                            return;
+                        }
+                    }
+                }
+
+                throw new Error("NO_CAMERA_FOUND");
+
+            } catch (err) {
+                console.error("Camera start failed", err);
+                isScanning = false;
+                displayCameraError(err);
+            }
+        }
+
+        async function stopScanner() {
+            try {
+                if (html5QrCode && html5QrCode.isScanning) {
+                    await html5QrCode.stop();
+                }
+            } catch (err) {
+                console.warn("Scanner stop failed", err);
+            }
+            isScanning = false;
+        }
+
+
+
+        function onScanSuccess(decodedText) {
+            if (!isScanning) return;
+            isScanning = false;
+
+            try {
+                if (html5QrCode && typeof html5QrCode.pause === 'function') {
+                    // Pause decoding without freezing video (false keeps stream smooth and avoids 'Scanner paused' message)
+                    html5QrCode.pause(false);
+                }
+            } catch (e) {
+                console.warn("Scanner pause warning:", e);
+            }
+
+            let teamId = decodedText;
+            try {
+                const data = JSON.parse(decodedText);
+                if (data.teamId) teamId = data.teamId;
+            } catch (e) { }
+
+            processAttendance(teamId);
+        }
+
+        function onScanFailure(error) { }
+
+        async function processAttendance(teamId) {
+            const feedbackEl = document.getElementById('scan-feedback');
+            const detailsEl = document.getElementById('team-details');
+            const resultBox = document.getElementById('result');
+
+            if (!resultBox || !feedbackEl || !detailsEl) return;
+
+            resultBox.style.display = 'block';
+            feedbackEl.innerHTML = '<span style="color: var(--electric-blue); font-family: var(--font-mono);"><i class="fas fa-spinner fa-spin"></i> FETCHING PARTICIPANT RECORD...</span>';
+            detailsEl.innerHTML = '';
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/attendance/scan_info/${teamId}`, {
+                    credentials: 'omit',
+                    headers: getAuthHeaders()
+                });
+                if (response.status === 401) {
+                    handleAuthExpired();
+                    return;
+                }
+                if (!response.ok) throw new Error("Team Not Found or Invalid Entry Pass");
+
+                const data = await response.json();
+                const team = data.team;
+                const members = data.members;
+
+                feedbackEl.innerHTML = `<h3 style="color: var(--doom-green); font-family: var(--font-brand);"><i class="fas fa-check-circle"></i> SQUAD VERIFIED FOR ${escapeHtml(team.name)}</h3>`;
+
+                let memberRows = members.map(m => `
+                    <div class="member-check-row">
+                        <div>
+                            <strong style="color: #0F172A; font-size: 0.95rem;">${escapeHtml(m.name)}</strong> 
+                            <span class="role-badge ${m.role === 'LEADER' ? 'leader' : ''}">${escapeHtml(m.role || 'MEMBER')}</span><br>
+                            <span style="font-size: 0.8rem; color: #475569;">${escapeHtml(m.college || 'College N/A')}</span>
+                        </div>
+                        <label style="cursor: pointer; display: flex; align-items: center; gap: 8px;">
+                            <input type="checkbox" class="attendance-checkbox" data-id="${escapeHtml(String(m.id))}" data-name="${escapeHtml(m.name)}" ${m.status === 'PRESENT' ? 'checked' : ''} style="transform: scale(1.3); accent-color: var(--doom-green);">
+                            <span style="font-family: var(--font-mono); font-weight: bold; font-size: 0.85rem; color: #047857;">PRESENT</span>
+                        </label>
+                    </div>
+                `).join('');
+
+                detailsEl.innerHTML = `
+                    <div style="margin-bottom: 15px; border: 1px solid #CBD5E1; padding: 12px 15px; background: #FFFFFF; border-radius: 8px;">
+                        <h4 style="color: #0F172A; font-family: var(--font-brand); margin-bottom: 5px;">${escapeHtml(team.name)}</h4>
+                        <p style="font-family: var(--font-mono); font-size: 0.85rem; color: #475569;">
+                            <strong>Team ID:</strong> <span style="color: #047857; font-weight:700;">${escapeHtml(team.id)}</span> | 
+                            <strong>Leader:</strong> ${escapeHtml(team.leaderName || '')}
+                        </p>
+                    </div>
+
+                    <div style="margin-bottom: 15px;">
+                        ${memberRows}
+                    </div>
+
+                    <button onclick="submitMemberAttendance('${escapeHtml(String(team.id))}')" class="action-btn-hud" style="width: 100%; justify-content: center; font-size: 0.9rem;">
+                        <i class="fas fa-save"></i> CONFIRM SQUAD ATTENDANCE
+                    </button>
+                    <div id="submit-feedback" style="margin-top: 10px; text-align: center; font-family: var(--font-mono);"></div>
+                `;
+
+            } catch (err) {
+                feedbackEl.innerHTML = `<h3 style="color: var(--deep-magenta); font-family: var(--font-brand);"><i class="fas fa-exclamation-triangle"></i> VERIFICATION ERROR</h3>`;
+                detailsEl.innerHTML = `<p style="color: #8b9bb4; font-family: var(--font-mono); mt-10">${err.message}</p>`;
+            }
+        }
+
+        async function submitMemberAttendance(teamId) {
+            const checkboxes = document.querySelectorAll('.attendance-checkbox');
+            const memberStatuses = Array.from(checkboxes).map(cb => ({
+                id: cb.getAttribute('data-id'),
+                name: cb.getAttribute('data-name'),
+                status: cb.checked ? 'PRESENT' : 'ABSENT'
+            }));
+
+            const feedback = document.getElementById('submit-feedback');
+            if (feedback) feedback.innerHTML = '<span style="color: var(--electric-blue);"><i class="fas fa-spinner fa-spin"></i> UPDATING DATABASE...</span>';
+
+            try {
+                const response = await fetch(`${API_BASE_URL}/api/attendance/mark_members`, {
+                    method: 'POST',
+                    headers: getAuthHeaders({ 'Content-Type': 'application/json' }),
+                    credentials: 'omit',
+                    body: JSON.stringify({ teamId, memberStatuses })
+                });
+                if (response.status === 401) {
+                    handleAuthExpired();
+                    return;
+                }
+
+                const resData = await response.json();
+
+                if (response.ok) {
+                    if (feedback) feedback.innerHTML = '<span style="color: var(--doom-green); font-weight: bold;">✓ ATTENDANCE SUCCESSFULLY RECORDED</span>';
+                    loadAttendance();
+                } else {
+                    if (feedback) feedback.innerHTML = `<span style="color: var(--deep-magenta);">Failed: ${resData.error}</span>`;
+                }
+            } catch (e) {
+                if (feedback) feedback.innerHTML = `<span style="color: var(--deep-magenta);">Error: ${e.message}</span>`;
+            }
+        }
+
+        async function resumeScanning() {
+            const resBox = document.getElementById('result');
+            if (resBox) resBox.style.display = 'none';
+
+            let resumed = false;
+            try {
+                if (html5QrCode && typeof html5QrCode.getState === 'function') {
+                    const state = html5QrCode.getState();
+                    // State 3 = PAUSED, State 2 = SCANNING
+                    if (state === 3) {
+                        html5QrCode.resume();
+                        resumed = true;
+                    } else if (state === 2) {
+                        resumed = true;
+                    }
+                }
+            } catch (err) {
+                console.warn("Resume call failed:", err);
+                resumed = false;
+            }
+
+            if (!resumed) {
+                await stopScanner();
+                await startScanner();
+            } else {
+                setTimeout(() => {
+                    isScanning = true;
+                }, 300);
+            }
+        }
+
+        async function downloadPDF() {
+            try {
+                if (!window.jspdf || !window.jspdf.jsPDF) {
+                    throw new Error("PDF generator library (jsPDF) is not loaded. Please check your network connection and refresh.");
+                }
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+
+                doc.setFillColor(5, 9, 20);
+                doc.rect(0, 0, 210, 297, "F");
+
+                doc.setTextColor(0, 255, 102);
+                doc.setFont("courier", "bold");
+                doc.setFontSize(18);
+                doc.text("XPLOITX 2027 - OFFICIAL ATTENDANCE REPORT", 105, 20, null, null, "center");
+
+                doc.setFontSize(10);
+                doc.setTextColor(255, 215, 0);
+                doc.text(`Department of Cyber Security | Generated: ${new Date().toLocaleString()}`, 105, 28, null, null, "center");
+
+                const res = await fetch(`${API_BASE_URL}/api/attendance/all`, {
+                    credentials: 'omit',
+                    headers: getAuthHeaders()
+                });
+                if (res.status === 401) {
+                    handleAuthExpired();
+                    return;
+                }
+                if (!res.ok) throw new Error("Failed to fetch database");
+                const data = await res.json();
+
+                if (!data || data.length === 0) {
+                    showCustomAlert("No attendance records found.");
+                    return;
+                }
+
+                const tableData = data.map((r, index) => [
+                    `#${String(index + 1).padStart(2, '0')}`,
+                    r.team_id || '-',
+                    r.member_name || r.name || '-',
+                    r.role || '-',
+                    r.college || '-',
+                    r.status || 'ABSENT',
+                    formatEntryTime(r.entry_time)
+                ]);
+
+                const autoTableConfig = {
+                    head: [['S.No', 'Team ID', 'Name', 'Role', 'College', 'Status', 'Check-In Time']],
+                    body: tableData,
+                    startY: 38,
+                    theme: 'grid',
+                    headStyles: {
+                        fillColor: [0, 50, 20],
+                        textColor: [0, 255, 102],
+                        lineColor: [0, 255, 102],
+                        lineWidth: 0.1,
+                        font: "courier",
+                        fontStyle: "bold",
+                    },
+                    bodyStyles: {
+                        fillColor: [2, 6, 18],
+                        textColor: [220, 220, 220],
+                        lineColor: [0, 40, 15],
+                        font: "courier",
+                    },
+                    alternateRowStyles: {
+                        fillColor: [6, 16, 32],
+                    },
+                };
+
+                doc.autoTable(autoTableConfig);
+                doc.save(`XPLOITX_2027_Attendance_Report_${Date.now()}.pdf`);
+
+            } catch (err) {
+                console.error("PDF Error:", err);
+                showCustomAlert("Failed to generate PDF report: " + err.message);
+            }
+        }
+
+        async function exportAttendanceCSV() {
+            try {
+                const res = await fetch(`${API_BASE_URL}/api/attendance/all`, {
+                    credentials: 'omit',
+                    headers: getAuthHeaders()
+                });
+                if (res.status === 401 || res.status === 403) {
+                    handleAuthExpired();
+                    return;
+                }
+                if (!res.ok) throw new Error("Failed to fetch attendance records");
+                const data = await res.json();
+                if (!Array.isArray(data) || data.length === 0) {
+                    showCustomAlert("No attendance records found.");
+                    return;
+                }
+                const escCsv = (val) => {
+                    const str = String(val === null || val === undefined ? '' : val);
+                    return `"${str.replace(/"/g, '""')}"`;
+                };
+                const rows = [['S.No', 'Team ID', 'Member Name', 'Role', 'College', 'Status', 'Entry Time']];
+                data.forEach((r, idx) => {
+                    rows.push([
+                        idx + 1,
+                        r.team_id || '-',
+                        r.member_name || r.name || '-',
+                        r.role || '-',
+                        r.college || '-',
+                        r.status || 'ABSENT',
+                        formatEntryTime(r.entry_time)
+                    ]);
+                });
+                const csvContent = rows.map(row => row.map(escCsv).join(',')).join('\r\n');
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `XPLOITX_2027_Attendance_Report_${Date.now()}.csv`;
+                document.body.appendChild(link);
+                link.click();
+                link.remove();
+                setTimeout(() => URL.revokeObjectURL(url), 1000);
+            } catch (err) {
+                showCustomAlert("Failed to export CSV report: " + err.message);
+            }
+        }
+        window.exportAttendanceCSV = exportAttendanceCSV;
+
+        async function loadAttendance() {
+            const tbody = document.getElementById('attendance-body');
+            if (!tbody) return;
+            tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 25px; color: #8b9bb4;"><i class="fas fa-spinner fa-spin"></i> FETCHING REGISTRY DATA...</td></tr>';
+
+            try {
+                const res = await fetch(`${API_BASE_URL}/api/attendance/all`, {
+                    credentials: 'omit',
+                    headers: getAuthHeaders()
+                });
+                if (res.status === 401 || res.status === 403) {
+                    if (!inMemoryAttendanceToken) {
+                        handleAuthExpired();
+                        return;
+                    }
+                    tbody.innerHTML = '<tr><td colspan="7" style="text-align: center; padding: 25px; color: var(--deep-magenta);"><i class="fas fa-lock"></i> Session verification needed. Click Refresh or re-authenticate.</td></tr>';
+                    return;
+                }
+                if (!res.ok) throw new Error("Failed to fetch database");
+
+                attendanceRawData = await res.json();
+                renderAttendanceTable(attendanceRawData);
+
+            } catch (e) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align: center; padding: 25px; color: var(--deep-magenta);">Error: ${e.message}</td></tr>`;
+            }
+        }
+
+        function renderAttendanceTable(data) {
+            const tbody = document.getElementById('attendance-body');
+            if (!tbody) return;
+
+            const total = data.length;
+            const present = data.filter(r => r.status === 'PRESENT').length;
+            const absent = total - present;
+            const rate = total > 0 ? Math.round((present / total) * 100) : 0;
+
+            const totalEl = document.getElementById('stat-total');
+            const presentEl = document.getElementById('stat-present');
+            const absentEl = document.getElementById('stat-absent');
+            const rateEl = document.getElementById('stat-rate');
+
+            if (totalEl) totalEl.innerText = total;
+            if (presentEl) presentEl.innerText = present;
+            if (absentEl) absentEl.innerText = absent;
+            if (rateEl) rateEl.innerText = rate + '%';
+
+            if (!data || data.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="7" style="text-align: center; padding: 35px; color: #8b9bb4;">
+                            <i class="fas fa-folder-open" style="font-size: 2rem; color: var(--doom-gold); display: block; margin-bottom: 10px;"></i>
+                            NO ATTENDANCE RECORDS FOUND
+                        </td>
+                    </tr>`;
+                return;
+            }
+
+            tbody.innerHTML = data.map((r, index) => {
+                const isPresent = r.status === 'PRESENT';
+                const statusClass = isPresent ? 'status-present' : 'status-absent';
+                const isLeader = r.role === 'LEADER';
+                const sno = `#${String(index + 1).padStart(2, '0')}`;
+
+                return `
+                    <tr>
+                        <td style="color: #64748B; font-weight: bold;" title="DB ID: ${escapeHtml(String(r.id))}">${sno}</td>
+                        <td style="color: #047857; font-weight: bold;">${escapeHtml(r.team_id || '-')}</td>
+                        <td style="color: #0F172A; font-weight: 600;">${escapeHtml(r.member_name || r.name || '-')}</td>
+                        <td><span class="role-badge ${isLeader ? 'leader' : ''}">${escapeHtml(r.role || 'MEMBER')}</span></td>
+                        <td>${escapeHtml(r.college || '-')}</td>
+                        <td><span class="status-badge ${statusClass}">${escapeHtml(r.status || 'ABSENT')}</span></td>
+                        <td style="color: #475569; font-size: 0.8rem;">
+                            ${escapeHtml(formatEntryTime(r.entry_time))}
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function filterAttendanceTable() {
+            const query = document.getElementById('attendance-search').value.toLowerCase().trim();
+            if (!query) {
+                renderAttendanceTable(attendanceRawData);
+                return;
+            }
+
+            const filtered = attendanceRawData.filter(r => {
+                const teamId = (r.team_id || '').toLowerCase();
+                const name = (r.member_name || r.name || '').toLowerCase();
+                const college = (r.college || '').toLowerCase();
+                return teamId.includes(query) || name.includes(query) || college.includes(query);
+            });
+
+            renderAttendanceTable(filtered);
+        }
+
+        window.onload = () => {
+            setupPasswordToggle();
+            if (typeof bindAttendanceLoginEvents === 'function') {
+                bindAttendanceLoginEvents();
+            }
+
+            // Enforce clean state on page load / refresh: no stored tokens, no cookies, always logged out
+            inMemoryAttendanceToken = null;
+            inMemoryAttendanceUser = null;
+            try {
+                sessionStorage.removeItem('xploitx_active_session');
+                sessionStorage.removeItem('xploitx_active_user');
+                localStorage.removeItem('xploitx_active_session');
+                localStorage.removeItem('xploitx_active_user');
+                document.cookie = "attendance_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+            } catch (e) { }
+
+            const termContent = document.getElementById('terminal-content');
+            if (termContent) termContent.style.display = 'none';
+
+            const statusBadge = document.getElementById('terminal-status-badge');
+            if (statusBadge) statusBadge.style.display = 'none';
+
+            const overlay = document.getElementById('login-overlay');
+            if (overlay) overlay.style.setProperty('display', 'flex', 'important');
+
+            resetAttendanceLoginForm();
+            const userEl = document.getElementById('attendance-user');
+            if (userEl) userEl.focus();
+        };
+
+        window.addEventListener('beforeunload', () => {
+            inMemoryAttendanceToken = null;
+            inMemoryAttendanceUser = null;
+            try {
+                sessionStorage.removeItem('xploitx_active_session');
+                sessionStorage.removeItem('xploitx_active_user');
+                document.cookie = "attendance_token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+            } catch (e) { }
+            stopScanner();
+        });
+
+    </script>
+</body>
+
+</html>
