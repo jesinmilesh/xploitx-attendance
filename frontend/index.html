@@ -1812,25 +1812,32 @@
             }
         }
 
+        function loadImageAsDataUrl(url) {
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.crossOrigin = 'anonymous';
+                img.onload = () => {
+                    try {
+                        const canvas = document.createElement('canvas');
+                        canvas.width = img.naturalWidth || img.width;
+                        canvas.height = img.naturalHeight || img.height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0);
+                        resolve(canvas.toDataURL('image/png'));
+                    } catch {
+                        resolve(null);
+                    }
+                };
+                img.onerror = () => resolve(null);
+                img.src = url;
+            });
+        }
+
         async function downloadPDF() {
             try {
                 if (!window.jspdf || !window.jspdf.jsPDF) {
                     throw new Error("PDF generator library (jsPDF) is not loaded. Please check your network connection and refresh.");
                 }
-                const { jsPDF } = window.jspdf;
-                const doc = new jsPDF();
-
-                doc.setFillColor(5, 9, 20);
-                doc.rect(0, 0, 210, 297, "F");
-
-                doc.setTextColor(0, 255, 102);
-                doc.setFont("courier", "bold");
-                doc.setFontSize(18);
-                doc.text("XPLOITX 2027 - OFFICIAL ATTENDANCE REPORT", 105, 20, null, null, "center");
-
-                doc.setFontSize(10);
-                doc.setTextColor(255, 215, 0);
-                doc.text(`Department of Cyber Security | Generated: ${new Date().toLocaleString()}`, 105, 28, null, null, "center");
 
                 const res = await fetch(`${API_BASE_URL}/api/attendance/all`, {
                     credentials: 'omit',
@@ -1848,6 +1855,66 @@
                     return;
                 }
 
+                const [collegeLogo, xploitxLogo] = await Promise.all([
+                    loadImageAsDataUrl('/assets/brand/PEC%20Logo.png'),
+                    loadImageAsDataUrl('/assets/brand/xploitx_logo.png')
+                ]);
+
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+                // Clean Swiss Light Header Card
+                doc.setFillColor(248, 250, 252);
+                doc.rect(0, 0, 210, 44, "F");
+                doc.setDrawColor(16, 185, 129);
+                doc.setLineWidth(0.8);
+                doc.line(10, 44, 200, 44);
+
+                if (collegeLogo) {
+                    doc.addImage(collegeLogo, 'PNG', 12, 6, 20, 20);
+                }
+                if (xploitxLogo) {
+                    doc.addImage(xploitxLogo, 'PNG', 178, 6, 20, 20);
+                }
+
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(11.5);
+                doc.setTextColor(15, 23, 42);
+                doc.text("PRATHYUSHA ENGINEERING COLLEGE", 105, 11, null, null, "center");
+
+                doc.setFont("helvetica", "normal");
+                doc.setFontSize(7.5);
+                doc.setTextColor(71, 85, 105);
+                doc.text('[AN AUTONOMOUS INSTITUTION]  •  NAAC "A" GRADE  •  CHENNAI, INDIA', 105, 16, null, null, "center");
+
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(9);
+                doc.setTextColor(4, 120, 87);
+                doc.text("DEPARTMENT OF CYBER SECURITY", 105, 21.5, null, null, "center");
+
+                doc.setDrawColor(226, 232, 240);
+                doc.setLineWidth(0.3);
+                doc.line(38, 24.5, 172, 24.5);
+
+                doc.setFont("helvetica", "bold");
+                doc.setFontSize(11);
+                doc.setTextColor(8, 10, 13);
+                doc.text("XPLOITX 2027 - OFFICIAL ATTENDANCE REPORT", 105, 31, null, null, "center");
+
+                const presentCount = data.filter(r => String(r.status || '').toUpperCase() === 'PRESENT').length;
+                const absentCount = data.length - presentCount;
+                doc.setFont("helvetica", "normal");
+                doc.setFontSize(8);
+                doc.setTextColor(100, 116, 139);
+                doc.text(
+                    `Generated: ${new Date().toLocaleString()}   |   Total: ${data.length}   |   Present: ${presentCount}   |   Absent: ${absentCount}`,
+                    105,
+                    37.5,
+                    null,
+                    null,
+                    "center"
+                );
+
                 const tableData = data.map((r, index) => [
                     `#${String(index + 1).padStart(2, '0')}`,
                     r.team_id || '-',
@@ -1858,31 +1925,65 @@
                     formatEntryTime(r.entry_time)
                 ]);
 
-                const autoTableConfig = {
-                    head: [['S.No', 'Team ID', 'Name', 'Role', 'College', 'Status', 'Check-In Time']],
+                doc.autoTable({
+                    head: [['S.No', 'Team ID', 'Operative Name', 'Role', 'College / Institution', 'Status', 'Check-In Time']],
                     body: tableData,
-                    startY: 38,
+                    startY: 50,
+                    margin: { left: 10, right: 10, bottom: 16 },
                     theme: 'grid',
                     headStyles: {
-                        fillColor: [0, 50, 20],
-                        textColor: [0, 255, 102],
-                        lineColor: [0, 255, 102],
-                        lineWidth: 0.1,
-                        font: "courier",
+                        fillColor: [236, 253, 245],
+                        textColor: [6, 95, 70],
+                        lineColor: [167, 243, 208],
+                        lineWidth: 0.25,
+                        font: "helvetica",
                         fontStyle: "bold",
+                        fontSize: 8.5,
+                        cellPadding: 3
                     },
                     bodyStyles: {
-                        fillColor: [2, 6, 18],
-                        textColor: [220, 220, 220],
-                        lineColor: [0, 40, 15],
-                        font: "courier",
+                        fillColor: [255, 255, 255],
+                        textColor: [15, 23, 42],
+                        lineColor: [226, 232, 240],
+                        lineWidth: 0.2,
+                        font: "helvetica",
+                        fontSize: 8,
+                        cellPadding: 2.5
                     },
                     alternateRowStyles: {
-                        fillColor: [6, 16, 32],
+                        fillColor: [248, 250, 252]
                     },
-                };
+                    columnStyles: {
+                        0: { cellWidth: 13, halign: 'center' },
+                        1: { cellWidth: 26, fontStyle: 'bold', textColor: [4, 120, 87] },
+                        3: { cellWidth: 20, halign: 'center' },
+                        5: { cellWidth: 20, halign: 'center', fontStyle: 'bold' }
+                    },
+                    didParseCell: (hookData) => {
+                        if (hookData.section === 'body') {
+                            if (hookData.column.index === 5) {
+                                const val = String(hookData.cell.raw || '').toUpperCase();
+                                hookData.cell.styles.textColor = val === 'PRESENT' ? [4, 120, 87] : [220, 38, 38];
+                            }
+                            if (hookData.column.index === 3 && String(hookData.cell.raw || '').toUpperCase() === 'LEADER') {
+                                hookData.cell.styles.textColor = [180, 83, 9];
+                                hookData.cell.styles.fontStyle = 'bold';
+                            }
+                        }
+                    },
+                    didDrawPage: (pageData) => {
+                        doc.setFont("helvetica", "normal");
+                        doc.setFontSize(7.5);
+                        doc.setTextColor(100, 116, 139);
+                        doc.text(
+                            "XPLOITX 2027  •  Prathyusha Engineering College  •  Department of Cyber Security",
+                            10,
+                            290
+                        );
+                        doc.text(`Page ${pageData.pageNumber}`, 200, 290, null, null, "right");
+                    }
+                });
 
-                doc.autoTable(autoTableConfig);
                 doc.save(`XPLOITX_2027_Attendance_Report_${Date.now()}.pdf`);
 
             } catch (err) {
