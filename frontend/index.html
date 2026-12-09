@@ -1818,12 +1818,14 @@
                 img.crossOrigin = 'anonymous';
                 img.onload = () => {
                     try {
+                        const w = img.naturalWidth || img.width;
+                        const h = img.naturalHeight || img.height;
                         const canvas = document.createElement('canvas');
-                        canvas.width = img.naturalWidth || img.width;
-                        canvas.height = img.naturalHeight || img.height;
+                        canvas.width = w;
+                        canvas.height = h;
                         const ctx = canvas.getContext('2d');
                         ctx.drawImage(img, 0, 0);
-                        resolve(canvas.toDataURL('image/png'));
+                        resolve({ dataUrl: canvas.toDataURL('image/png'), width: w, height: h });
                     } catch {
                         resolve(null);
                     }
@@ -1831,6 +1833,16 @@
                 img.onerror = () => resolve(null);
                 img.src = url;
             });
+        }
+
+        function fitImageBox(imgObj, maxW, maxH) {
+            if (!imgObj || !imgObj.width || !imgObj.height) return null;
+            const scale = Math.min(maxW / imgObj.width, maxH / imgObj.height);
+            return {
+                dataUrl: imgObj.dataUrl,
+                w: imgObj.width * scale,
+                h: imgObj.height * scale
+            };
         }
 
         async function downloadPDF() {
@@ -1870,11 +1882,16 @@
                 doc.setLineWidth(0.8);
                 doc.line(10, 44, 200, 44);
 
-                if (collegeLogo) {
-                    doc.addImage(collegeLogo, 'PNG', 12, 6, 20, 20);
+                const pecBox = fitImageBox(collegeLogo, 22, 20);
+                if (pecBox) {
+                    const yOffset = 6 + (20 - pecBox.h) / 2;
+                    doc.addImage(pecBox.dataUrl, 'PNG', 12, yOffset, pecBox.w, pecBox.h);
                 }
-                if (xploitxLogo) {
-                    doc.addImage(xploitxLogo, 'PNG', 178, 6, 20, 20);
+                const xploitxBox = fitImageBox(xploitxLogo, 30, 20);
+                if (xploitxBox) {
+                    const xOffset = 198 - xploitxBox.w;
+                    const yOffset = 6 + (20 - xploitxBox.h) / 2;
+                    doc.addImage(xploitxBox.dataUrl, 'PNG', xOffset, yOffset, xploitxBox.w, xploitxBox.h);
                 }
 
                 doc.setFont("helvetica", "bold");
@@ -1894,7 +1911,7 @@
 
                 doc.setDrawColor(226, 232, 240);
                 doc.setLineWidth(0.3);
-                doc.line(38, 24.5, 172, 24.5);
+                doc.line(44, 24.5, 166, 24.5);
 
                 doc.setFont("helvetica", "bold");
                 doc.setFontSize(11);
