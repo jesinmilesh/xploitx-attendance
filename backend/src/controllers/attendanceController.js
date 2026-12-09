@@ -490,6 +490,17 @@ async function listAllAttendance(req, res) {
             });
         }
     }
+    records.sort((a, b) => {
+        const teamCmp = String(a.team_id || '').localeCompare(String(b.team_id || ''), undefined, {
+            numeric: true,
+            sensitivity: 'base'
+        });
+        if (teamCmp !== 0) return teamCmp;
+        const aLeader = String(a.role || '').toUpperCase() === 'LEADER' ? 0 : 1;
+        const bLeader = String(b.role || '').toUpperCase() === 'LEADER' ? 0 : 1;
+        return aLeader - bLeader;
+    });
+
     return res.json(records);
 }
 
